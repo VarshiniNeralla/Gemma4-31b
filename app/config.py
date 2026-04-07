@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
@@ -13,7 +14,9 @@ class Settings(BaseSettings):
     )
 
     MODEL_NAME: str
-    VLLM_URL: str
+    LLM_BASE_URL: str = Field(
+        validation_alias=AliasChoices("LLM_BASE_URL", "VLLM_URL"),
+    )
     # Base / completion models (e.g. OPT) have no chat template; use /v1/completions instead of chat.
     VLLM_USE_COMPLETIONS: bool = False
     MAX_TOKENS: int

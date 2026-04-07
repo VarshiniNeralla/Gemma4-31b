@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     :root {
       --accent: #2563eb;
@@ -368,9 +369,9 @@
       border-radius: var(--radius);
       font-size: 14px;
       line-height: 1.65;
-      white-space: pre-wrap;
       word-break: break-word;
     }
+    .msg-row.user .msg-bubble { white-space: pre-wrap; }
     .msg-row.user .msg-bubble {
       background: var(--user-bg);
       color: var(--user-text);
@@ -388,6 +389,78 @@
       border-radius: 10px;
       margin-bottom: 8px;
       display: block;
+    }
+
+    /* Markdown content in bot messages */
+    .msg-bubble .md-content { white-space: normal; }
+    .msg-bubble .md-content p { margin: 0 0 10px; }
+    .msg-bubble .md-content p:last-child { margin-bottom: 0; }
+    .msg-bubble .md-content h1, .msg-bubble .md-content h2, .msg-bubble .md-content h3 {
+      margin: 16px 0 8px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .msg-bubble .md-content h1:first-child,
+    .msg-bubble .md-content h2:first-child,
+    .msg-bubble .md-content h3:first-child { margin-top: 0; }
+    .msg-bubble .md-content h1 { font-size: 1.25em; }
+    .msg-bubble .md-content h2 { font-size: 1.15em; }
+    .msg-bubble .md-content h3 { font-size: 1.05em; }
+    .msg-bubble .md-content ul, .msg-bubble .md-content ol {
+      margin: 8px 0;
+      padding-left: 20px;
+    }
+    .msg-bubble .md-content li { margin: 4px 0; }
+    .msg-bubble .md-content strong { font-weight: 600; }
+    .msg-bubble .md-content em { font-style: italic; }
+    .msg-bubble .md-content code {
+      background: rgba(0,0,0,.06);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.9em;
+      font-family: "SFMono-Regular", Consolas, monospace;
+    }
+    .msg-bubble .md-content pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .msg-bubble .md-content pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+    .msg-bubble .md-content table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    .msg-bubble .md-content th, .msg-bubble .md-content td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .msg-bubble .md-content th {
+      background: rgba(0,0,0,.04);
+      font-weight: 600;
+    }
+    .msg-bubble .md-content hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 16px 0;
+    }
+    .msg-bubble .md-content blockquote {
+      border-left: 3px solid var(--accent);
+      margin: 10px 0;
+      padding: 4px 12px;
+      color: var(--muted);
     }
 
     /* Typing indicator */
@@ -858,7 +931,15 @@
           bubble.appendChild(img);
         }
 
-        bubble.appendChild(document.createTextNode(getTextFromContent(m.content)));
+        const text = getTextFromContent(m.content);
+        if (m.role === "assistant" && typeof marked !== "undefined") {
+          const md = document.createElement("div");
+          md.className = "md-content";
+          md.innerHTML = marked.parse(text);
+          bubble.appendChild(md);
+        } else {
+          bubble.appendChild(document.createTextNode(text));
+        }
         row.appendChild(avatar);
         row.appendChild(bubble);
         messagesEl.appendChild(row);
@@ -1056,6 +1137,11 @@
       renderMessages();
     }
     refreshInfo();
+    // Auto-open settings if API key is missing
+    if (!apiKeyEl.value) {
+      settingsEl.classList.add("open");
+      setStatus("Enter your API key in settings to start chatting.", "err");
+    }
     inputEl.focus();
   </script>
 </body>

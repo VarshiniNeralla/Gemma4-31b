@@ -84,7 +84,7 @@ def _to_ollama_native(messages: list[dict]) -> list[dict]:
 class LLMClient:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
-        base = settings.VLLM_URL.rstrip("/")
+        base = settings.LLM_BASE_URL.rstrip("/")
         self._chat_url = f"{base}/v1/chat/completions"
         self._ollama_chat_url = f"{base}/api/chat"
         if settings.VLLM_USE_COMPLETIONS:
